@@ -97,6 +97,9 @@ class Stream(metaclass=abc.ABCMeta):
 
     ignore_parent_replication_key: bool = False
 
+    selected_by_default: bool = True
+    """Whether this stream should be selected by default when no catalog is provided."""
+
     # Internal API cost aggregator
     _sync_costs: dict[str, int] = {}
 
@@ -518,11 +521,20 @@ class Stream(metaclass=abc.ABCMeta):
         if self._metadata is not None:
             return self._metadata
 
-        if self._tap_input_catalog:
+        # Check if a catalog entry exists for this stream
+        stream_in_catalog = False
+        if self._tap_input_catalog is not None:
             catalog_entry = self._tap_input_catalog.get_stream(self.tap_stream_id)
             if catalog_entry:
                 self._metadata = catalog_entry.metadata
+                # Set selected_by_default for fallback when catalog doesn't have selected
+                self._metadata.root.selected_by_default = self.selected_by_default
                 return self._metadata
+            # Catalog was provided but stream is not in it
+            # stream_in_catalog remains False
+        else:
+            # No catalog provided
+            stream_in_catalog = True
 
         self._metadata = singer.MetadataMapping.get_standard_metadata(
             schema=self.schema,
@@ -534,9 +546,12 @@ class Stream(metaclass=abc.ABCMeta):
             schema_name=None,
         )
 
-        # If there's no input catalog, select all streams
-        if self._tap_input_catalog is None:
-            self._metadata.root.selected = True
+        # Only set selected_by_default and selected when no catalog is provided
+        # If a catalog is provided but stream is not in it, leave defaults (unselected)
+        if stream_in_catalog:
+            self._metadata.root.selected_by_default = self.selected_by_default
+            if self.selected_by_default:
+                self._metadata.root.selected = True
 
         return self._metadata
 
