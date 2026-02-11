@@ -65,6 +65,11 @@ FactoryType = t.TypeVar("FactoryType", bound="Stream")
 
 class Stream(metaclass=abc.ABCMeta):
     """Abstract base class for tap streams."""
+    
+    # Whether the stream is selected by default when no input catalog is provided.
+    # Tap authors may override this value on stream classes to opt-out of being
+    # selected during discovery (e.g. expensive or privileged streams).
+    selected_by_default: bool = True
 
     STATE_MSG_FREQUENCY = 10000
     """Number of records between state messages."""
@@ -521,9 +526,33 @@ class Stream(metaclass=abc.ABCMeta):
         if self._tap_input_catalog:
             catalog_entry = self._tap_input_catalog.get_stream(self.tap_stream_id)
             if catalog_entry:
+                # Use catalog-provided metadata but ensure that the stream-level
+                # `selected_by_default` value is preserved as a fallback when the
+                # catalog does not explicitly provide selection metadata.
                 self._metadata = catalog_entry.metadata
+                if self._metadata.root.selected_by_default is None:
+                    self._metadata.root.selected_by_default = bool(self.selected_by_default)
                 return self._metadata
 
+            # A catalog was provided but this stream is not present in it. In this
+            # case the stream should be treated as explicitly deselected (i.e.
+            # unavailable for sync) rather than using the stream-level default.
+            self._metadata = singer.MetadataMapping.get_standard_metadata(
+                schema=self.schema,
+                replication_method=self.forced_replication_method,
+                key_properties=self.primary_keys or [],
+                valid_replication_keys=(
+                    [self.replication_key] if self.replication_key else None
+                ),
+                schema_name=None,
+            )
+            # Explicitly mark as deselected because the input catalog did not
+            # include this stream.
+            self._metadata.root.selected = False
+            return self._metadata
+
+        # No catalog provided: discovered streams should reflect the stream's
+        # `selected_by_default` flag.
         self._metadata = singer.MetadataMapping.get_standard_metadata(
             schema=self.schema,
             replication_method=self.forced_replication_method,
@@ -534,9 +563,11 @@ class Stream(metaclass=abc.ABCMeta):
             schema_name=None,
         )
 
-        # If there's no input catalog, select all streams
-        if self._tap_input_catalog is None:
-            self._metadata.root.selected = True
+        # Populate stream-level selected_by_default into the discovered metadata so
+        # that discovery output and selection resolution respect the stream's
+        # default selection behavior.
+        if self._metadata.root.selected_by_default is None:
+            self._metadata.root.selected_by_default = bool(self.selected_by_default)
 
         return self._metadata
 
@@ -1191,6 +1222,26 @@ class Stream(metaclass=abc.ABCMeta):
             self.replication_key = catalog_entry.replication_key
             if catalog_entry.replication_method:
                 self.forced_replication_method = catalog_entry.replication_method
+
+            # Use the catalog-provided metadata but preserve the stream-level
+            # `selected_by_default` flag as a fallback when the catalog omits
+            # `selected` metadata.
+            self._metadata = catalog_entry.metadata
+            if self._metadata.root.selected_by_default is None:
+                self._metadata.root.selected_by_default = bool(self.selected_by_default)
+        else:
+            # A catalog was provided but this stream is not present in it: mark it
+            # explicitly as deselected.
+            self._metadata = singer.MetadataMapping.get_standard_metadata(
+                schema=self.schema,
+                replication_method=self.forced_replication_method,
+                key_properties=self.primary_keys or [],
+                valid_replication_keys=(
+                    [self.replication_key] if self.replication_key else None
+                ),
+                schema_name=None,
+            )
+            self._metadata.root.selected = False
 
     def _get_state_partition_context(self, context: dict | None) -> dict | None:
         """Override state handling if Stream.state_partitioning_keys is specified.

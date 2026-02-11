@@ -84,3 +84,17 @@ to get started with the SDK.
 1. Follow the checklist in the PR description.
 
 1. Publish a new release [using the GitHub web UI](https://github.com/meltano/sdk/releases/new).
+
+## Stream selection behavior (selected_by_default) 🔧
+
+When a tap runs without an input catalog, discovered streams are now selected based on a stream-level `selected_by_default` flag:
+
+- Taps may set `selected_by_default = False` on a stream class to make that stream discoverable but not enabled by default (useful for expensive or privileged streams).
+- If `selected_by_default` is not set on a stream, the stream is selected by default.
+
+When an input catalog is provided, catalog selection rules take precedence:
+
+- Streams explicitly listed in the catalog follow the catalog's `selected` metadata (and will fallback to the stream's `selected_by_default` only if the catalog omits `selected`).
+- Streams that are absent from a provided input catalog are treated as deselected (not available for sync).
+
+Discovered catalogs emitted by the tap will include the `selected_by_default` metadata for each stream so users and tooling can see the tap's default selection behavior.

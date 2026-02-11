@@ -1,0 +1,5 @@
+Currently, when a Tap is run without an input catalog, the SDK treats all discovered streams as selected by default. While this is convenient for simple use cases, it makes it difficult for Tap authors to express that some streams should be discoverable but not enabled by default. As a result, streams that require higher privileges, different billing tiers, or have significantly larger data volumes may be synced automatically even when users have not explicitly opted into them.
+
+Ideally, when no catalog is provided, the SDK should respect a stream-level “selected by default” setting, and only fall back to catalog-defined selections when a catalog is present. 
+
+At the moment, running `python -m pytest -q` fails. After the fix, all tests must pass. No new tests are required, but the README should be updated accordingly.
