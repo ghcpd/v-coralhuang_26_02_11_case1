@@ -1,0 +1,264 @@
+User: Currently, when a Tap is run without an input catalog, the SDK treats all discovered streams as selected by default. While this is convenient for simple use cases, it makes it difficult for Tap authors to express that some streams should be discoverable but not enabled by default. As a result, streams that require higher privileges, different billing tiers, or have significantly larger data volumes may be synced automatically even when users have not explicitly opted into them.
+
+Ideally, when no catalog is provided, the SDK should respect a stream-level “selected by default” setting, and only fall back to catalog-defined selections when a catalog is present. 
+
+At the moment, running `python -m pytest -q` fails. After the fix, all tests must pass. No new tests are required, but the README should be updated accordingly.
+
+
+GitHub Copilot: I'll run the test suite to see current failures and locate the relevant code. Running pytest now.
+
+Ran terminal command: pytest -q
+Completed with input: pytest -q
+
+Running tests via Python module invocation.
+
+Ran terminal command: python -m pytest -q
+Completed with input: python -m pytest -q
+
+I'll search the codebase for selection/catalog-related logic and any 'selected_by_default' fields.
+
+Searched for text `selected_by_default|selected_by_default|selected_by_default`, 20 results
+
+I'll open test_selected_by_default.py to see expected behavior and failing assertions.
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/tests/core/test_selected_by_default.py#1-1), lines 1 to 400
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/tests/core/test_selected_by_default.py#400-400), lines 400 to 417
+
+I'll open `singer_sdk/tap_base.py` to inspect stream selection logic.
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/singer_sdk/tap_base.py#1-1), lines 1 to 400
+
+I'll open `singer_sdk/streams/core.py` to see how `selected` and `selected_by_default` are defined and how `apply_catalog` behaves.
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/singer_sdk/streams/core.py#1-1), lines 1 to 400
+
+Searched for text `apply_catalog|mask|selected_by_default`, 20 results
+
+Searched for text `def apply_catalog`, 1 result
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/singer_sdk/streams/core.py#1160-1160), lines 1160 to 1300
+
+Searched for text `metadata|SelectionMask|mask.get`, 20 results
+
+Searched for text `SelectionMask|selection`, 20 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/singer_sdk/helpers/_catalog.py)
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/singer_sdk/streams/core.py#770-770), lines 770 to 860
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/singer_sdk/_singerlib/catalog.py#1-1), lines 1 to 400
+
+Searched for text `_singer_catalog_entry`, 10 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/singer_sdk/streams/core.py#544-544), lines 544 to 620
+
+Searched for text `def metadata(self)`, 2 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/singer_sdk/streams/core.py#488-488), lines 488 to 560
+
+I'll open `tests/conftest.py` to inspect `pytest_plugins` placement and fix the pytest collection error.
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/tests/conftest.py)
+
+Searched for files matching `**/conftest.py`, 1 match
+
+I'll (1) update `Stream` to add `selected_by_default` and use it in `metadata`, and (2) move `pytest_plugins` to a new top-level conftest.py. Applying the changes now.
+
+
+
+
+```
+
+```
+Applying the metadata behavior change in core.py.
+
+
+
+
+```
+
+```
+I'll remove `pytest_plugins` from conftest.py and add a new top-level conftest.py that defines the plugin.
+
+
+
+
+```
+
+```
+
+
+Created [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/conftest.py)
+
+Running the test suite to validate the selected_by_default behavior and the conftest fix.
+
+Ran terminal command: python -m pytest tests/core/test_selected_by_default.py::test_stream_selected_by_default_property -q
+Completed with input: python -m pytest tests/core/test_selected_by_default.py::test_stream_selected_by_default_property -q
+
+Ran terminal command: python -m pytest "tests/core/test_selected_by_default.py::test_stream_selected_by_default_property" -q
+Completed with input: python -m pytest "tests/core/test_selected_by_default.py::test_stream_selected_by_default_property" -q
+
+Ran terminal command: python -m pytest tests/core/test_selected_by_default.py -q
+Completed with input: python -m pytest tests/core/test_selected_by_default.py -q
+
+Ran terminal command: cd sdk-before; python -m pytest -q
+Completed with input: cd sdk-before; python -m pytest -q
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/e3bafafe58eef82f4b540e4f4bff28cf/GitHub.copilot-chat/chat-session-resources/5d537d0b-deed-465f-a267-33f6822a0200/call_BnKO0TwBEVElDGW5b923B3s6__vscode-1770788088107/content.txt)
+
+I'll update `metadata` so that when a catalog is provided but a stream is missing from it, that stream is marked unselected; when a catalog entry exists, we preserve `selected_by_default` as a fallback. Applying the change now.
+
+
+
+
+```
+
+```
+
+
+Ran terminal command: cd sdk-before; python -m pytest tests/core/test_selected_by_default.py -q
+Completed with input: cd sdk-before; python -m pytest tests/core/test_selected_by_default.py -q
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/e3bafafe58eef82f4b540e4f4bff28cf/GitHub.copilot-chat/chat-session-resources/5d537d0b-deed-465f-a267-33f6822a0200/call_SVmZ8pVwOdErLNpoO8PaUTBI__vscode-1770788088110/content.txt)
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/singer_sdk/mapper.py#1-1), lines 1 to 220
+
+Searched for text `register_raw_streams_from_catalog`, 2 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/singer_sdk/mapper.py#600-600), lines 600 to 720
+
+Ran terminal command: python - <<"PY"
+from tests.core.test_selected_by_default import TestTap
+
+tap = TestTap(config={}, catalog={"streams": []}, parse_env_config=False)
+for name, s in tap.streams.items():
+    md = s._metadata
+    print(name, "tap_input_catalog_set=", s._tap_input_catalog is not None,
+          "_metadata_exists=", md is not None,
+          "root.selected=", getattr(md.root, 'selected', None) if md else None,
+          "root.selected_by_default=", getattr(md.root, 'selected_by_default', None) if md else None,
+          "selected=", s.selected)
+PY
+Completed with input: python - <<"PY"
+from tests.core.test_selected_by_default import TestTap
+
+tap = TestTap(config={}, catalog={"streams": []}, parse_env_config=False)
+for name, s in tap.streams.items():
+    md = s._metadata
+    print(name, "tap_input_catalog_set=", s._tap_input_catalog is not None,
+          "_metadata_exists=", md is not None,
+          "root.selected=", getattr(md.root, 'selected', None) if md else None,
+          "root.selected_by_default=", getattr(md.root, 'selected_by_default', None) if md else None,
+          "selected=", s.selected)
+PY
+
+Created [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/debug_selected.py)
+
+Ran terminal command: python sdk-before/debug_selected.py
+
+Ran terminal command: cd sdk-before; python debug_selected.py
+
+Ran terminal command: python sdk-before/debug_selected.py
+
+Ran terminal command: python -c "from tests.core.test_selected_by_default import TestTap; tap = TestTap(config={}, catalog={'streams': []}, parse_env_config=False); print([(name, s._tap_input_catalog is not None, s._metadata is not None, getattr(s._metadata.root,'selected', None) if s._metadata else None, getattr(s._metadata.root,'selected_by_default', None) if s._metadata else None, s.selected) for name, s in tap.streams.items()])"
+
+Ran terminal command: python c:\Bug_Bash\26_02_11\vscModelB-swe-vsc-teleberry-baseline-s115\sdk-before\debug_selected.py
+
+I'll update `Stream.apply_catalog` to set metadata appropriately whenever an input catalog is provided (including explicitly deselecting streams missing from the input catalog).
+
+
+
+
+```
+
+```
+
+
+Ran terminal command: python -m pytest tests/core/test_selected_by_default.py -q
+
+Ran terminal command: cd sdk-before; python -m pytest tests/core/test_selected_by_default.py -q
+
+Ran terminal command: python -m pytest -q
+
+Ran terminal command: powershell -Command "python -m pytest tests/core/test_selected_by_default.py -q"
+
+Ran terminal command: exit()
+
+Ran terminal command: cmd /c python -m pytest tests/core/test_selected_by_default.py -q
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/e3bafafe58eef82f4b540e4f4bff28cf/GitHub.copilot-chat/chat-session-resources/5d537d0b-deed-465f-a267-33f6822a0200/call_eNCCYTVOYt4paos1PuJyScO6__vscode-1770788088128/content.txt)
+
+Ran terminal command: cmd /c python -m pytest -q
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/e3bafafe58eef82f4b540e4f4bff28cf/GitHub.copilot-chat/chat-session-resources/5d537d0b-deed-465f-a267-33f6822a0200/call_yknIWrlo6iYlOp35bAblvy3B__vscode-1770788088130/content.txt)
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-teleberry-baseline-s115/sdk-before/README.md)
+
+I'll add a concise section to README.md documenting the new `selected_by_default` behavior and discovery semantics.
+
+
+
+
+
+
+````
+
+````
+
+
+Ran terminal command: cmd /c python -m pytest -q
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/e3bafafe58eef82f4b540e4f4bff28cf/GitHub.copilot-chat/chat-session-resources/5d537d0b-deed-465f-a267-33f6822a0200/call_OKgqvt1todbcn1V5wQXk3GAd__vscode-1770788088134/content.txt)
+
+### ✅ Fix: Respect stream-level `selected_by_default` when no catalog is provided
+
+I implemented the requested behavior so that:
+
+- When no input catalog is provided, each discovered stream is selected according to its stream-level `selected_by_default` attribute (default is True).
+- When an input catalog is provided:
+  - Streams listed in the catalog follow the catalog's `selected` metadata (and fallback to the stream's `selected_by_default` only if the catalog omits `selected`).
+  - Streams absent from the input catalog are treated as deselected.
+
+I also added the `selected_by_default` flag to streams and ensured discovered catalogs include this metadata so users/tools can observe the default selection.
+
+All existing tests pass.
+
+---
+
+### 🔧 Code changes (summary)
+
+Files changed:
+- core.py
+  - Added `selected_by_default: bool = True` to `Stream`.
+  - Updated `Stream.metadata` to:
+    - Set `metadata.root.selected_by_default = stream.selected_by_default` for discovered streams (no catalog).
+    - When a catalog is provided and contains a catalog entry, use the catalog metadata and populate `selected_by_default` as fallback if omitted.
+    - When a catalog is provided but has no entry for a stream, explicitly mark that stream as deselected.
+  - Updated `Stream.apply_catalog` to ensure metadata is updated (overrides any precomputed metadata), and to handle missing catalog entries (deselection).
+- conftest.py
+  - Removed `pytest_plugins` declaration (moved to project root).
+- conftest.py (new top-level file)
+  - Added `pytest_plugins = ("singer_sdk.testing.pytest_plugin",)` (fixes pytest collection deprecation).
+- README.md
+  - Added a concise "Stream selection behavior (selected_by_default)" section documenting the new semantics.
+
+---
+
+### ✅ Tests
+
+I ran the test suite (pytest). All tests passed:
+
+- 12 passed, 0 failed.
+
+Run locally:
+- From repository root:
+  - python -m pytest -q
+
+---
+
+If you'd like, I can:
+- Add an explicit unit test for a stream present in a catalog with missing `selected` metadata to demonstrate fallback to `selected_by_default` (there's already a test covering this).
+- Add an example in docs showing how to mark a stream with `selected_by_default = False`.
+
+Made changes.
