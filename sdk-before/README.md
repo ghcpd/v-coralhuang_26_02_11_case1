@@ -67,6 +67,17 @@ If you want to get started with Meltano, we suggest you:
 - See our [online documentation](https://sdk.meltano.com) for instructions on how
 to get started with the SDK.
 
+## Stream selection behavior ✅
+
+- When no input catalog is provided, the SDK now respects a stream-level
+  `selected_by_default` setting on `Stream` subclasses. Streams with
+  `selected_by_default=False` will be discoverable but not selected by default.
+- When an input catalog is provided, catalog `selected` metadata continues to
+  override stream-level defaults as before.
+
+  This change helps tap authors mark high-cost or sensitive streams as
+  discoverable but opt-in only.
+
 ## Contributing back to the SDK
 
 - For more information on how to contribute, see our [Contributors Guide](https://sdk.meltano.com/en/latest/CONTRIBUTING.html).

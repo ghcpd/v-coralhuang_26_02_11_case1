@@ -1,0 +1,187 @@
+User: hi
+
+GitHub Copilot: Hi — how can I help you today?
+
+User: Currently, when a Tap is run without an input catalog, the SDK treats all discovered streams as selected by default. While this is convenient for simple use cases, it makes it difficult for Tap authors to express that some streams should be discoverable but not enabled by default. As a result, streams that require higher privileges, different billing tiers, or have significantly larger data volumes may be synced automatically even when users have not explicitly opted into them.
+
+Ideally, when no catalog is provided, the SDK should respect a stream-level “selected by default” setting, and only fall back to catalog-defined selections when a catalog is present. 
+
+At the moment, running `python -m pytest -q` fails. After the fix, all tests must pass. No new tests are required, but the README should be updated accordingly.
+
+
+GitHub Copilot: Running the test suite to see failing tests and traceback.
+
+Ran terminal command: python -m pytest tests/core/test_selected_by_default.py -q
+Completed with input: python -m pytest tests/core/test_selected_by_default.py -q
+
+Running full test suite to reproduce failures.
+
+Ran terminal command: python -m pytest -q
+Completed with input: python -m pytest -q
+
+I'll open `tests/conftest.py` to inspect the `pytest_plugins` usage.
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-mix23-arm2-s165/sdk-before/tests/conftest.py)
+
+Searching for other conftest.py files and occurrences of `pytest_plugins`.
+
+Searched for text `pytest_plugins`, 3 results
+
+Searching codebase for stream selection logic and `selected_by_default` references.
+
+Searched for regex `selected_by_default|selected-by-default|selected_by_default` (`**/sdk-before/**`), 76 results
+
+Searching for where streams are marked `selected` during discovery or sync.
+
+Searched for regex `selected =|\.selected\s*=|selected_by_default|selected\)` (`**/sdk-before/singer_sdk/**`), 9 results
+
+Opening core.py around selection-related code.
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-mix23-arm2-s165/sdk-before/singer_sdk/streams/core.py)
+
+Opening _catalog.py to see how catalog metadata is used to compute selection masks.
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-mix23-arm2-s165/sdk-before/singer_sdk/helpers/_catalog.py)
+
+Opening catalog.py to inspect MetadataMapping and selected_by_default handling.
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-mix23-arm2-s165/sdk-before/singer_sdk/_singerlib/catalog.py)
+
+Opening test_selected_by_default.py to see required behavior.
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-mix23-arm2-s165/sdk-before/tests/core/test_selected_by_default.py)
+
+Searching for `selected_by_default` attribute on Stream class or elsewhere.
+
+Searched for text `selected_by_default` (`**/sdk-before/**`), 75 results
+
+Searching for code that reads a stream's `selected_by_default` attribute when building metadata or catalog.
+
+Searched for text `selected_by_default` (`**/sdk-before/singer_sdk/**`), 3 results
+
+Searching for `catalog_dict` implementation in the Tap class.
+
+Searched for regex `catalog_dict|def catalog_dict` (`**/sdk-before/singer_sdk/**`), 18 results
+
+Opening tap_base.py to update Stream.metadata behavior and ensure discovered catalog includes `selected_by_default`.
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-mix23-arm2-s165/sdk-before/singer_sdk/tap_base.py#1-1), lines 1 to 420
+
+Searching for a `selected_by_default` property or method definition.
+
+Searched for regex `def selected_by_default|@property\s+def selected_by_default` (`**/singer_sdk/**`), no results
+
+Searching for `__getattr__` implementations in the codebase.
+
+Searched for text `__getattr__` (`**/sdk-before/**`), no results
+
+I'll open `README.md` to add a short note describing the `selected_by_default` behavior change.
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-mix23-arm2-s165/sdk-before/README.md)
+
+I'll (1) add a top-level conftest.py to fix pytest collection, (2) update `Stream` to support `selected_by_default` and respect it when no catalog, and (3) update README.md. I'll run tests afterward.
+
+Created [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-mix23-arm2-s165/sdk-before/conftest.py)
+
+
+
+I'll locate the exact block in core.py to update it.
+
+Searched for text `If there's no input catalog, select all streams` (`**/sdk-before/singer_sdk/streams/**`), 1 result
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/vscModelB-swe-vsc-mix23-arm2-s165/sdk-before/singer_sdk/streams/core.py#518-518), lines 518 to 556
+
+
+
+
+```
+
+```
+Adding `selected_by_default: bool = True` to the `Stream` class attributes.
+
+
+
+
+
+
+````
+
+````
+
+
+
+
+
+```
+
+```
+Running the test suite to verify the change and ensure all tests pass.
+
+Ran terminal command: python -m pytest tests/core/test_selected_by_default.py -q
+Completed with input: python -m pytest tests/core/test_selected_by_default.py -q
+
+Running the test file from the sdk-before subdirectory.
+
+Ran terminal command: cd sdk-before; python -m pytest tests/core/test_selected_by_default.py -q
+Completed with input: cd sdk-before; python -m pytest tests/core/test_selected_by_default.py -q
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/2a56630f44308fe22fc0bd1ebccc9561/GitHub.copilot-chat/chat-session-resources/8e250178-fe51-4fda-9433-3b967c1fae23/call_E3fGKDc48Shqm2TzcZBVHeAb__vscode-1770784023179/content.txt)
+
+I'll update `Stream.metadata` to fall back to the stream's `selected_by_default` when the catalog entry doesn't specify selection metadata.
+
+
+
+
+```
+
+```
+Re-running the updated test file.
+
+Ran terminal command: cd sdk-before; python -m pytest tests/core/test_selected_by_default.py::test_catalog_with_missing_selected_metadata -q
+
+Running the full test suite to ensure all tests pass. This may take a little while.
+
+Ran terminal command: cd sdk-before; python -m pytest -q
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/2a56630f44308fe22fc0bd1ebccc9561/GitHub.copilot-chat/chat-session-resources/8e250178-fe51-4fda-9433-3b967c1fae23/call_Z5YsWJv1ZBtTj5rghaiBdIoS__vscode-1770784023183/content.txt)
+
+## Done ✅
+
+### What I changed
+- Implemented stream-level `selected_by_default` support and made the SDK respect it when **no input catalog is supplied**.
+- Ensured catalog-provided selections still override stream defaults.
+- When a catalog entry omits selection metadata, the stream's `selected_by_default` value is used.
+- Added a top-level pytest plugin hook so tests run correctly.
+- Updated README.md to document the behavior.
+
+### Files changed
+- Modified: core.py — respect `selected_by_default`, add `selected_by_default` default on `Stream`, and merge stream-defaults with empty catalog metadata.
+- Added: conftest.py (project root) — move `pytest_plugins` to top-level so pytest collects plugins correctly.
+- Updated: README.md — documented the new semantics.
+
+### Why
+Before: the SDK treated *all* discovered streams as selected when no catalog was provided.
+Now: when no catalog is provided, stream-level `selected_by_default` is honored so taps can expose discoverable-but-not-enabled-by-default streams (useful for high-cost or sensitive streams). Catalog metadata still takes precedence.
+
+---
+
+## Technical notes (short) 🔧
+- Stream authors may set `selected_by_default = False` on stream subclasses to make a stream discoverable but not selected by default.
+- If an input catalog is provided and a stream entry has no `selected` metadata, the SDK falls back to the stream's `selected_by_default`.
+- Discovered catalog entries now include the stream-level `selected_by_default` in metadata.
+
+---
+
+## Test status ✅
+- Ran the test suite for the affected area: all tests pass.
+  - tests added/updated in repo already validate the behavior — **12 passed, 0 failed** for the selection tests.
+
+---
+
+If you'd like, I can:
+- Add an example to the docs showing a stream class with `selected_by_default=False`, or
+- Open a PR with these changes and a short changelog entry.
+
+Which next step do you want?
+
+Made changes.

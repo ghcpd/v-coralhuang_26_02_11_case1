@@ -97,6 +97,10 @@ class Stream(metaclass=abc.ABCMeta):
 
     ignore_parent_replication_key: bool = False
 
+    # Stream-level default for selection when no catalog is provided. Tap authors
+    # can set `selected_by_default = False` on their Stream subclass to opt-out.
+    selected_by_default: bool = True
+
     # Internal API cost aggregator
     _sync_costs: dict[str, int] = {}
 
@@ -521,7 +525,14 @@ class Stream(metaclass=abc.ABCMeta):
         if self._tap_input_catalog:
             catalog_entry = self._tap_input_catalog.get_stream(self.tap_stream_id)
             if catalog_entry:
+                # Use metadata from the provided catalog, but if the catalog omits
+                # `selected`/`selected-by-default` for the stream root, fall back
+                # to the stream's class-level `selected_by_default` so taps can
+                # express discoverable-but-deselected streams via the class.
                 self._metadata = catalog_entry.metadata
+                root_md = self._metadata.root
+                if root_md.selected is None and root_md.selected_by_default is None:
+                    root_md.selected_by_default = getattr(self, "selected_by_default", True)
                 return self._metadata
 
         self._metadata = singer.MetadataMapping.get_standard_metadata(
@@ -534,9 +545,16 @@ class Stream(metaclass=abc.ABCMeta):
             schema_name=None,
         )
 
-        # If there's no input catalog, select all streams
+        # If there's no input catalog, respect the stream-level
+        # `selected_by_default` setting (default True). We do NOT
+        # force `selected=True` because streams may explicitly opt-out by
+        # setting `selected_by_default = False` on the stream class.
         if self._tap_input_catalog is None:
-            self._metadata.root.selected = True
+            # Use class attribute if present, otherwise default to True
+            default = getattr(self, "selected_by_default", True)
+            # Store the value in the metadata so discovered catalogs include it
+            if default is not None:
+                self._metadata.root.selected_by_default = bool(default)
 
         return self._metadata
 
