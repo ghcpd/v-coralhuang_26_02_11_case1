@@ -47,6 +47,14 @@ makes learning the SDK a great investment. Furthermore, as new features and capa
 are added to the SDK, your taps and targets can always take advantage of the latest
 capabilities and bug fixes, simply by updating your SDK dependency to the latest version.
 
+## Stream Selection
+
+The SDK provides flexible stream selection capabilities to help tap authors control which streams are synced by default:
+
+- **selected_by_default**: Set this class attribute on your stream classes to `False` for streams that should not be synced unless explicitly selected in a catalog. By default, all streams are selected when no catalog is provided.
+- When a catalog is provided, it takes precedence over the `selected_by_default` setting, allowing users to override defaults.
+- This is particularly useful for streams that require higher privileges, different billing tiers, or have significantly larger data volumes.
+
 ## Meltano
 
 *Not familiar with Meltano?*  [Meltano](https://docs.meltano.com/getting-started/meltano-at-a-glance) is your CLI for ELT+ that:

@@ -97,6 +97,13 @@ class Stream(metaclass=abc.ABCMeta):
 
     ignore_parent_replication_key: bool = False
 
+    selected_by_default: bool = True
+    """Whether this stream is selected by default when no catalog is provided.
+
+    If True, the stream will be synced when no input catalog is provided.
+    If False, the stream will only be synced if explicitly selected in a catalog.
+    """
+
     # Internal API cost aggregator
     _sync_costs: dict[str, int] = {}
 
@@ -522,6 +529,9 @@ class Stream(metaclass=abc.ABCMeta):
             catalog_entry = self._tap_input_catalog.get_stream(self.tap_stream_id)
             if catalog_entry:
                 self._metadata = catalog_entry.metadata
+                # Ensure selected_by_default is set on root metadata if not specified
+                if self._metadata.root.selected_by_default is None:
+                    self._metadata.root.selected_by_default = self.selected_by_default
                 return self._metadata
 
         self._metadata = singer.MetadataMapping.get_standard_metadata(
@@ -534,9 +544,9 @@ class Stream(metaclass=abc.ABCMeta):
             schema_name=None,
         )
 
-        # If there's no input catalog, select all streams
+        # If there's no input catalog, select streams based on selected_by_default
         if self._tap_input_catalog is None:
-            self._metadata.root.selected = True
+            self._metadata.root.selected = self.selected_by_default
 
         return self._metadata
 

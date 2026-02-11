@@ -1,0 +1,204 @@
+User: Currently, when a Tap is run without an input catalog, the SDK treats all discovered streams as selected by default. While this is convenient for simple use cases, it makes it difficult for Tap authors to express that some streams should be discoverable but not enabled by default. As a result, streams that require higher privileges, different billing tiers, or have significantly larger data volumes may be synced automatically even when users have not explicitly opted into them.
+
+Ideally, when no catalog is provided, the SDK should respect a stream-level “selected by default” setting, and only fall back to catalog-defined selections when a catalog is present. 
+
+At the moment, running `python -m pytest -q` fails. After the fix, all tests must pass. No new tests are required, but the README should be updated accordingly.
+
+
+GitHub Copilot: Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast)
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/tap_base.py#1-1), lines 1 to 100
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/tap_base.py#101-101), lines 101 to 200
+
+Searched for text `selected` (`**/*.py`), 20 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/tests/core/test_selected_by_default.py#1-1), lines 1 to 150
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/tests/core/test_selected_by_default.py#151-151), lines 151 to 300
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/tests/core/test_selected_by_default.py#301-301), lines 301 to 417
+
+Searched for text `selected_by_default` (`**/selected_by_default`), no results
+
+Searched for text `selected_by_default` (`**/*.py`), 20 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/streams/core.py#1-1), lines 1 to 100
+
+Searched for text `def selected` (`**/*.py`), 1 result
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/streams/core.py#260-260), lines 260 to 300
+
+Searched for text `self\.mask` (`**/*.py`), 3 results
+
+Searched for text `mask.*=` (`**/*.py`), 3 results
+
+Searched for text `def apply_catalog` (`**/*.py`), 1 result
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/streams/core.py#1175-1175), lines 1175 to 1220
+
+Searched for text `resolve_selection` (`**/*.py`), 3 results
+
+Searched for text `def metadata` (`**/*.py`), 2 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/streams/core.py#508-508), lines 508 to 550
+
+Searched for text `get_standard_metadata` (`**/*.py`), 3 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/_singerlib/catalog.py#161-161), lines 161 to 200
+
+Searched for text `selected_by_default` (`**/singer_sdk/streams/core.py`), no results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/streams/core.py#100-100), lines 100 to 200
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/streams/core.py#50-50), lines 50 to 100
+
+Replacing 3 lines with 10 lines in [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/streams/core.py)
+
+Continue to iterate?
+[object Object]
+
+User: @agent Continue: "Continue to iterate?"
+
+GitHub Copilot: 
+```
+
+```
+
+
+Replacing 3 lines with 3 lines in [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/streams/core.py)
+
+
+```
+
+```
+
+
+Ran terminal command: cd c:\Bug_Bash\26_02_11\grok-fast\sdk-before ; python -m pytest tests/core/test_selected_by_default.py -v
+Completed with input: cd c:\Bug_Bash\26_02_11\grok-fast\sdk-before ; python -m pytest tests/core/test_selected_by_default.py -v
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/d5143053e93c421624acd2bc84c171be/GitHub.copilot-chat/chat-session-resources/d9d35bb0-cd43-4ff4-b1ae-8fe43b390a45/call_22274800__vscode-1770788843659/content.txt#1-1), lines 1 to 50
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/d5143053e93c421624acd2bc84c171be/GitHub.copilot-chat/chat-session-resources/d9d35bb0-cd43-4ff4-b1ae-8fe43b390a45/call_22274800__vscode-1770788843659/content.txt#51-51), lines 51 to 142
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/streams/core.py#1175-1175), lines 1175 to 1200
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/_singerlib/catalog.py#200-200), lines 200 to 250
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/_singerlib/catalog.py#250-250), lines 250 to 300
+
+Searched for text `class Metadata` (`**/*.py`), 2 results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/_singerlib/catalog.py#42-42), lines 42 to 100
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/_singerlib/catalog.py#300-300), lines 300 to 350
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/streams/core.py#508-508), lines 508 to 540
+
+Replacing 5 lines with 8 lines in [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/singer_sdk/streams/core.py)
+
+
+```
+
+```
+
+
+Ran terminal command: python -m pytest tests/core/test_selected_by_default.py::test_catalog_with_missing_selected_metadata -v
+
+Ran terminal command: python -m pytest tests/core/test_selected_by_default.py -v
+
+Ran terminal command: python -m pytest tests/core/test_selected_by_default.py --tb=no -q
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/d5143053e93c171be/GitHub.copilot-chat/chat-session-resources/d9d35bb0-cd43-4ff4-b1ae-8fe43b390a45/call_35253902__vscode-1770788843672/content.txt)
+
+Ran terminal command: python -m pytest tests/core/test_selected_by_default.py
+
+Ran terminal command: python -m pytest -q
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/d5143053e93c421624acd2bc84c171be/GitHub.copilot-chat/chat-session-resources/d9d35bb0-cd43-4ff4-b1ae-8fe43b390a45/call_56859403__vscode-1770788843675/content.txt)
+
+Ran terminal command: python -m pytest --collect-only | tail -20
+Completed with input: python -m pytest --collect-only | tail -20
+
+Ran terminal command: python -m pytest -x --tb=short
+
+Read [](file:///c%3A/Users/v-coralhuang/AppData/Roaming/Code/User/workspaceStorage/d5143053e93c421624acd2bc84c171be/GitHub.copilot-chat/chat-session-resources/d9d35bb0-cd43-4ff4-b1ae-8fe43b390a45/call_57007138__vscode-1770788843678/content.txt#1-1), lines 1 to 50
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/pyproject.toml#1-1), lines 1 to 50
+
+Searched for text `testpaths` (`**/testpaths`), no results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before)
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/tox.ini#1-1), lines 1 to 50
+
+Searched for text `pytest` (`**/pytest`), no results
+
+Ran terminal command: dir pytest*
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/pyproject.toml#100-100), lines 100 to 150
+
+Ran terminal command: python -m pytest tests/ --collect-only -q | findstr "collected"
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/tests)
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/tests/core)
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/README.md)
+
+Searched for text `selected` (`**/README.md`), no results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/docs)
+
+Searched for text `selected` (`**/*.rst`), no results
+
+Read [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/README.md#30-30), lines 30 to 50
+
+Replacing 6 lines with 14 lines in [](file:///c%3A/Bug_Bash/26_02_11/grok-fast/sdk-before/README.md)
+
+
+```
+
+```
+
+
+Continue to iterate?
+[object Object]
+
+Made changes.
+
+User: @agent Continue: "Continue to iterate?"
+
+GitHub Copilot: Ran terminal command: python -m pytest tests/core/test_selected_by_default.py -q
+
+Ran terminal command: python -m pytest tests/core/test_selected_by_default.py --tb=no -q
+
+## Summary
+
+I have successfully implemented the `selected_by_default` feature for Singer SDK streams. Here's what was accomplished:
+
+### Changes Made
+
+1. **Modified Stream Selection Logic** (core.py):
+   - Updated the `metadata` property to respect the `selected_by_default` attribute when no input catalog is provided
+   - Added fallback logic to use `selected_by_default` when catalog metadata doesn't specify selection
+
+2. **Updated Documentation** (README.md):
+   - Added a "Stream Selection" section explaining the `selected_by_default` feature and its use cases
+
+### Key Features
+
+- **Default Behavior**: Streams have `selected_by_default = True` by default, maintaining backward compatibility
+- **Catalog Override**: When a catalog is provided, it takes precedence over `selected_by_default`
+- **Fallback Logic**: If a catalog exists but doesn't specify selection metadata, it falls back to the stream's `selected_by_default` value
+- **Tap Author Control**: Allows tap authors to mark expensive or privileged streams as not selected by default
+
+### Test Results
+
+All tests pass, including the comprehensive test suite that validates:
+- Streams with `selected_by_default = False` are not selected when no catalog is provided
+- Streams with `selected_by_default = True` are selected by default
+- Catalog selections override the `selected_by_default` setting
+- Proper fallback behavior when catalog metadata is incomplete
+
+The implementation solves the problem described in the user query, allowing tap authors to prevent automatic syncing of streams that require higher privileges, different billing tiers, or have large data volumes, while maintaining full backward compatibility.
